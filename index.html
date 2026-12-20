@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Church Camp 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<style>
+/* Plan: festive dusk camp. Deep indigo night, lantern gold for action, bunting colours as accents.
+   Layout: slim top bar, bunting hero with tents, one card column on phones, two columns for admin. */
+:root{
+  --bg:#F3F6FC;--surface:#FFFFFF;--field:#F7F9FE;--ink:#16203F;--mut:#586382;--line:#DCE2F0;
+  --hero:#1B2559;--hero-deep:#131A44;--gold:#FFB627;--gold-ink:#1B2559;--poppy:#E8504A;--meadow:#1F9D6B;--sky:#2E8FD0;
+  --ok:#157A52;--ok-bg:#DDF3E8;--off:#8A3A36;--off-bg:#FBE4E2;--warn-bg:#FFF1CF;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--bar-off:#9AA5C4;--shadow:0 1px 2px rgba(22,32,63,.06),0 8px 24px rgba(22,32,63,.08);
+  --display:'Bagel Fat One','Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1230;--surface:#171E45;--field:#0F1538;--ink:#EEF1FB;--mut:#A3AECF;--line:#2B3568;
+  --hero:#222C6E;--hero-deep:#171F55;--ok:#6FD6A6;--ok-bg:#12382B;--off:#FFA7A1;--off-bg:#432125;--warn-bg:#3F3412;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--bar-off:#6F7AA3;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1230;--surface:#171E45;--field:#0F1538;--ink:#EEF1FB;--mut:#A3AECF;--line:#2B3568;
+  --hero:#222C6E;--hero-deep:#171F55;--ok:#6FD6A6;--ok-bg:#12382B;--off:#FFA7A1;--off-bg:#432125;--warn-bg:#3F3412;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--bar-off:#6F7AA3;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:hidden}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 16px}
+.wrap.wide{max-width:1040px}
+main{overflow-x:clip}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+input[type=email]{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font-size:16px;transition:border-color .15s,box-shadow .15s}
+input[type=email]:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 25%,transparent)}
+input[type=email][aria-invalid=true]{border-color:var(--poppy)}
+input[readonly]{opacity:.75}
+.gsi{display:flex;justify-content:center;min-height:44px;margin-top:18px}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-weight:600;overflow-wrap:anywhere}
+.tl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.tm{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--field);border:1px solid var(--line)}
+.tm.gone{opacity:.72}
+.tmi{min-width:0;flex:1 1 200px}
+.tmi .who2{font-weight:700;overflow-wrap:anywhere}
+.tmi .det{color:var(--mut);font-size:.9rem;overflow-wrap:anywhere}
+.tma{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nums{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.nums li{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--field)}
+.nums .n{font:400 1.15rem/1 var(--display);letter-spacing:1.5px}
+.nums .nm{font-weight:600;overflow-wrap:anywhere}
+.modes .chips{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--hero) 94%,transparent);backdrop-filter:blur(8px);color:#fff}
+.top .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:400 1.02rem/1 var(--display);letter-spacing:.2px;white-space:nowrap;min-width:0}
+.brand svg{flex:none}
+.topnav{display:flex;gap:4px;flex:none}
+@media (max-width:440px){#brandname{display:none}}
+.topnav button{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+.topnav button:hover{background:rgba(255,255,255,.14)}
+.topnav button:active{transform:scale(.97)}
+.topnav button[aria-current="page"]{background:#fff;color:var(--hero);border-color:#fff}
+</style>
+<header class="top"><div class="wrap wide bar">
+  <a class="brand" href="#" id="brand" aria-label="Church Camp 2027 home"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M1 3 Q15 14 29 3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><path d="M4 5.5 L10 6.5 L6.5 15z" fill="#FFB627"/><path d="M12 8 L18 8.5 L14.5 18z" fill="#E8504A"/><path d="M20 6.5 L26 5.5 L22.5 15z" fill="#4BD3A0"/></svg><span id="brandname">Church Camp 2027</span></a>
+  <nav class="topnav" id="topnav" aria-label="Main"></nav>
+</div></header>
+
+<style>
+.hero{position:relative;background:var(--hero);color:#fff;border-radius:0 0 36px 36px;overflow:hidden;isolation:isolate}
+.hero .glow{position:absolute;right:-60px;top:-50px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#FFD36B 0%,rgba(255,182,39,.55) 38%,rgba(255,182,39,0) 70%);z-index:-1}
+.hero .bunting{position:absolute;left:0;right:0;top:0;width:100%;height:120px;z-index:0;pointer-events:none}
+.hero .bunting g.sway{transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+.hero .in{position:relative;z-index:1;padding-top:128px;padding-bottom:118px}
+.hero.slim .in{padding-top:112px;padding-bottom:34px}
+.hero h1{font:400 clamp(2.6rem,10vw,4.6rem)/.98 var(--display);letter-spacing:.3px;max-width:11ch}
+.hero.slim h1{font-size:clamp(1.9rem,6vw,2.6rem);max-width:none}
+.hero .lede{margin-top:14px;max-width:34ch;font-size:1.08rem;color:rgba(255,255,255,.88)}
+.hero .meta{margin-top:10px;font-size:.95rem;color:rgba(255,255,255,.7)}
+.hero .cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero .churches{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.hero .churches li{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:.9rem;font-weight:600}
+.hero .land{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:120px;z-index:0;pointer-events:none}
+.hero.slim .land{display:none}
+.hero .ember{animation:flick 1.6s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes flick{from{transform:scaleY(.9)}to{transform:scaleY(1.08)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:1.02rem;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15),0 8px 18px rgba(255,182,39,.28);transition:transform .12s,box-shadow .12s,filter .12s;text-decoration:none}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn:active{transform:translateY(1px) scale(.99);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.btn[disabled]{background:var(--line);color:var(--mut);box-shadow:none;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--field)}
+.btn.onhero{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4);box-shadow:none}
+.btn.sm{min-height:40px;padding:0 14px;font-size:.92rem;border-radius:10px}
+.btn.danger{background:var(--poppy);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.danger[disabled]{background:var(--line);color:var(--mut);box-shadow:none}
+.btn.wide{width:100%}
+</style>
+<section class="hero" id="hero" aria-label="Church Camp 2027"></section>
+
+<style>
+main{padding:22px 0 40px}
+.card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:20px 18px;border:1px solid var(--line)}
+.card+.card{margin-top:16px}
+.card h2{font:400 1.45rem/1.15 var(--display)}
+.card .sub{color:var(--mut);margin-top:6px}
+.stack{display:grid;gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.f{display:grid;gap:6px;align-content:start;min-width:0}
+.f label,.f legend{font-weight:600;font-size:.95rem;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+input[type=text],input[type=tel],input[type=number],input[type=search],select,textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font-size:16px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 25%,transparent)}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--poppy)}
+.err{color:var(--off);font-size:.9rem;font-weight:500}
+.hint{color:var(--mut);font-size:.88rem}
+.phone{display:grid;grid-template-columns:116px 1fr;gap:8px}
+.phone .other{grid-column:1/-1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.chip span{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);font-weight:600;transition:background .15s,border-color .15s,color .15s}
+.chip input:checked+span{background:var(--hero);border-color:var(--hero);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--sky);outline-offset:2px}
+.person{position:relative;border:1.5px dashed var(--line);border-radius:18px;padding:16px 14px;display:grid;gap:14px;background:color-mix(in srgb,var(--field) 55%,transparent)}
+.person+.person{margin-top:14px}
+.person .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.person .head h3{font:400 1.1rem/1 var(--display);display:flex;align-items:center;gap:10px}
+.badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--gold-ink);font:400 .95rem/1 var(--display)}
+.switch{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600}
+.switch input{position:absolute;opacity:0}
+.switch .tr{flex:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.switch .tr::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked+.tr{background:var(--meadow)}
+.switch input:checked+.tr::after{transform:translateX(20px)}
+.switch.check .tr{width:28px;height:28px;border-radius:8px;border:2px solid var(--mut);background:var(--field)}
+.switch.check .tr::after{left:8px;top:2px;width:7px;height:14px;border-radius:0;background:transparent;box-shadow:none;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .15s}
+.switch.check input:checked+.tr{background:var(--meadow);border-color:var(--meadow)}
+.switch.check input:checked+.tr::after{transform:rotate(45deg) scale(1)}
+.switch input:focus-visible+.tr{outline:3px solid var(--sky);outline-offset:2px}
+.foot{margin-top:26px;text-align:center;color:var(--mut)}
+.linkbtn{background:none;border:0;padding:10px 6px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.notice{padding:12px 14px;border-radius:14px;background:var(--warn-bg);font-size:.95rem}
+.notice.bad{background:var(--off-bg);color:var(--off)}
+.notice.good{background:var(--ok-bg);color:var(--ok)}
+.status{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.85rem;font-weight:700}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status.on{background:var(--ok-bg);color:var(--ok)}
+.status.off{background:var(--off-bg);color:var(--off)}
+</style>
+<main><div class="wrap" id="main"></div></main>
+
+<style>
+.ticket{position:relative;background:var(--surface);border-radius:24px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:visible;animation:drop .6s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) rotate(-2.5deg)}to{opacity:1;transform:none}}
+.ticket .top1{padding:22px 18px 18px;text-align:center}
+.ticket .top1 h2{font:400 1.5rem/1.1 var(--display)}
+.ticket .no{margin:14px auto 8px;display:inline-block;padding:10px 18px;border-radius:16px;background:var(--hero);color:#fff;font:400 clamp(1.6rem,8vw,2.3rem)/1 var(--display);letter-spacing:2px}
+.ticket .perf{position:relative;height:0;border-top:2px dashed var(--line);margin:0 22px}
+.ticket .perf::before,.ticket .perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.ticket .perf::before{left:-34px}.ticket .perf::after{right:-34px}
+.ticket .bot{padding:18px}
+.ticket ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.ticket li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--field)}
+.confetti{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
+.confetti i{position:absolute;top:0;width:9px;height:14px;border-radius:2px;opacity:0;animation:pop 1.5s ease-out forwards}
+@keyframes pop{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--hero);color:#fff;padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);z-index:50;font-weight:600;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+</style>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+.tabs button:hover{background:var(--field)}
+.tabs button:active{transform:scale(.97)}
+.tabs button[aria-selected=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+.dash{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kpi3 .tile{padding:14px 12px}
+.kpi3 .num{font-size:clamp(1.9rem,7vw,2.6rem)}
+.dash .span{grid-column:1/-1}
+.dash .card{margin-top:0}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.tile .lab{color:var(--mut);font-weight:600;font-size:.92rem}
+.tile .num{font:400 2.6rem/1.05 var(--display);margin-top:4px;font-variant-numeric:tabular-nums}
+.tile.main{background:var(--hero);color:#fff;border-color:transparent}
+.tile.main .lab{color:rgba(255,255,255,.8)}
+.tile.main .num{font-size:clamp(3.4rem,14vw,5rem)}
+.track{height:12px;border-radius:999px;background:rgba(127,140,180,.28);overflow:hidden;margin-top:12px}
+.track i{display:block;height:100%;border-radius:999px;background:var(--gold);transition:width .6s ease}
+.tile.main .cap{margin-top:8px;font-size:.92rem;color:rgba(255,255,255,.85)}
+.bars{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.bars li{display:grid;grid-template-columns:minmax(96px,38%) 1fr 32px;gap:10px;align-items:center}
+.bars .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .t{height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:0 7px 7px 0;background:var(--s1);transition:width .6s ease;min-width:0}
+.bars.off .t i{background:var(--bar-off);background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.28) 5px 8px)}
+.bars .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:2px;height:28px;margin-top:14px}
+.seg i{display:block;min-width:4px;border-radius:6px;transition:flex-grow .5s}
+.legend{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.legend li{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.sw{width:12px;height:12px;border-radius:4px;flex:none}
+.empty{text-align:center;padding:26px 10px;color:var(--mut)}
+.empty svg{display:block;margin:0 auto 10px}
+.empty b{display:block;color:var(--ink);margin-bottom:4px;font-size:1.05rem}
+.latest{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.latest li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 12px;border-radius:12px;background:var(--field)}
+.latest .nm{font-weight:600}.latest .sm{color:var(--mut);font-size:.88rem}
+.skel{height:110px;border-radius:20px;background:linear-gradient(90deg,var(--line),var(--field),var(--line));background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.reg{padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.reg+.reg{margin-top:12px}
+.reg.gone{opacity:.8}
+.reg .rh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.reg .rn{font:400 1.2rem/1 var(--display);letter-spacing:1px}
+.reg .meta{color:var(--mut);font-size:.88rem;margin-top:6px}
+.mem{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--field)}
+.mem .who{font-weight:700;overflow-wrap:anywhere}
+.mem .det{color:var(--mut);font-size:.9rem}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--warn-bg);font-size:.8rem;font-weight:700}
+.tools{display:grid;gap:10px;margin-bottom:14px}
+@media (min-width:640px){.tools{grid-template-columns:1fr 200px}}
+.fchips{display:flex;gap:8px;flex-wrap:wrap}
+.fchips button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
+.fchips button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+.cl{list-style:none;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.cl li{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;border-radius:999px;background:var(--field);border:1.5px solid var(--line);font-weight:600}
+.cl button{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:1.2rem;cursor:pointer}
+.cl button:hover{background:var(--off-bg);color:var(--off)}
+.log{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.log li{padding:10px 12px;border-radius:12px;background:var(--field);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* ---------- constants ---------- */
+const LEDE="Register everyone coming from your family. One registration number covers the whole group.";
+const COUNTRIES=[["DK","+45"],["SE","+46"],["NO","+47"],["FI","+358"],["IS","+354"],["ES","+34"],["DE","+49"],["GB","+44"],["NL","+31"],["FR","+33"],["IT","+39"],["PL","+48"],["PH","+63"],["US/CA","+1"],["Other","other"]];
+const GENDERS=[["FEMALE","Female"],["MALE","Male"]];
+const PREFIX="CC27-";
+const NAME_RE=/^[\p{L}\p{M}][\p{L}\p{M} '’.\-]{0,59}$/u;
+
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const up=s=>String(s??"").normalize("NFC").replace(/\s+/g," ").trim().toLocaleUpperCase("en");
+const pretty=s=>String(s??"").toLocaleLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase());
+const cap=s=>{s=String(s||"").toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+const when=iso=>{try{return new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(iso))}catch(e){return""}};
+const rel=iso=>{const d=(new Date(iso)-Date.now())/1000,r=new Intl.RelativeTimeFormat(undefined,{numeric:"auto"}),a=Math.abs(d);
+  if(a<60)return r.format(Math.round(d),"second");if(a<3600)return r.format(Math.round(d/60),"minute");if(a<86400)return r.format(Math.round(d/3600),"hour");return r.format(Math.round(d/86400),"day")};
+function normNo(s){let t=String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(t.startsWith("CC27"))t=t.slice(4);return t.length===6?PREFIX+t:""}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+/* server calls: the camp's Google Apps Script web app. text/plain keeps the browser from sending a preflight request. */
+const CFG=window.CAMP_CONFIG||{};
+async function api(fn,...a){
+  if(!CFG.API_URL)throw new Error("noconfig");
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),30000);
+  try{
+    const res=await fetch(CFG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a}),signal:ac.signal});
+    if(!res.ok)throw new Error("http");
+    return await res.json();
+  }finally{clearTimeout(t)}
+}
+async function adm(fn,...a){const r=await api(fn,S.token,...a);if(r&&r.error==="auth"){sessionEnded();throw new Error("auth")}return r}
+const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const isSuper=()=>!!S.me&&S.me.role==="SUPERADMIN";
+const ROLE_LABEL={ADMIN:"Coordinator",SUPERADMIN:"Superadmin"};
+const EMAIL_RE=/^[^\s@<>"',;]{1,64}@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
+
+/* ---------- state ---------- */
+const S={cfg:{name:"Church Camp 2027",details:"Dates and venue will be announced.",open:true,capacity:0,churches:[]},cfgReady:false,slow:false,
+  view:"register",ticket:null,wd:null,token:null,me:null,people:[],regsReady:false,sheetUrl:"",log:[],logReady:false,
+  q:"",fStatus:"ALL",fChurch:"",limit:30,setup:null,setupDirty:false,confirm:null,loginErr:"",email:"",
+  team:[],teamReady:false,tf:null,tfErr:"",tConfirm:null,noconfig:!CFG.API_URL,mode:"family",by:""};
+let draft=[newMember()];
+function newMember(p){return{last:p?.last||"",first:"",cc:p?.cc||"+45",ccOther:"",phone:p?.phone||"",gender:"",age:"",church:p?.church||"",assist:false,note:""}}
+function allRegs(){const m=new Map();S.people.forEach(p=>{if(!m.has(p.no))m.set(p.no,{no:p.no,at:p.at,members:[]});m.get(p.no).members.push(p)});m.forEach(r=>r.members.sort((a,b)=>a.idx-b.idx));return[...m.values()]}
+const allPeople=()=>S.people;
+
+/* ---------- validation ---------- */
+function validateMember(m){
+  const e={};
+  if(!m.last.trim())e.last="Enter the last name.";else if(!NAME_RE.test(up(m.last)))e.last="Use letters only. Å, Ä, Ö, Æ, Ø and other accented letters are fine.";
+  if(!m.first.trim())e.first="Enter the first name.";else if(!NAME_RE.test(up(m.first)))e.first="Use letters only. Å, Ä, Ö, Æ, Ø and other accented letters are fine.";
+  if(m.cc==="other"&&!/^\+?\d{1,4}$/.test(m.ccOther.trim()))e.cc="Enter the country code, for example +45.";
+  const digits=m.phone.replace(/[\s\-().]/g,"");
+  if(!digits)e.phone="Enter a phone number.";else if(!/^\d{6,12}$/.test(digits))e.phone="Enter 6 to 12 digits, without the country code.";
+  if(!m.gender)e.gender="Choose one option.";
+  if(m.age===""||!/^\d{1,3}$/.test(String(m.age))||+m.age>110)e.age="Enter an age between 0 and 110.";
+  if(!m.church)e.church="Choose your church.";
+  return e;
+}
+function emailError(v){v=String(v||"").trim();if(!v)return"Enter your email address.";if(v.length>120||!EMAIL_RE.test(v))return"Enter a valid email address, like name@example.com.";return""}
+function toStored(m){
+  const cc=m.cc==="other"?("+"+m.ccOther.replace(/\D/g,"")):m.cc;
+  let d=m.phone.replace(/\D/g,"");if(d.startsWith("0")&&cc!=="+39")d=d.slice(1);
+  return{last:up(m.last),first:up(m.first),phone:cc+" "+d,gender:m.gender,age:+m.age,church:up(m.church),assist:!!m.assist,note:m.assist?up(m.note).slice(0,200):""};
+}
+
+/* ---------- top, hero ---------- */
+function buildBunting(){
+  const cols=["#FFB627","#E8504A","#4BD3A0","#4FB0F0","#FFFFFF"];let flags="",k=0;
+  for(let s=0;s<2;s++){const x0=600*s,P0=[x0,8],P1=[x0+300,76],P2=[x0+600,8];
+    for(let j=0;j<9;j++){const t=(j+.5)/9,u=1-t;
+      const x=u*u*P0[0]+2*u*t*P1[0]+t*t*P2[0],y=u*u*P0[1]+2*u*t*P1[1]+t*t*P2[1];
+      const dx=2*u*(P1[0]-P0[0])+2*t*(P2[0]-P1[0]),dy=2*u*(P1[1]-P0[1])+2*t*(P2[1]-P1[1]);
+      const a=Math.atan2(dy,dx)*180/Math.PI;
+      flags+=`<path d="M${x-22} ${y} L${x+22} ${y} L${x} ${y+50}Z" fill="${cols[k++%cols.length]}" transform="rotate(${a.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}}
+  return`<svg class="bunting" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g class="sway"><path d="M0 8 Q300 76 600 8 Q900 76 1200 8" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>${flags}</g></svg>`;
+}
+const LAND=(()=>{
+  const pine=(x,s)=>{const y=120-62*s;return`M${x} ${y}L${x+16*s} ${y+32*s}L${x+8*s} ${y+32*s}L${x+22*s} ${y+62*s}L${x-22*s} ${y+62*s}L${x-8*s} ${y+32*s}L${x-16*s} ${y+32*s}Z`};
+  const tent=(cx,w,hh)=>`M${cx-w/2} 120L${cx} ${120-hh}L${cx+w/2} 120Z`;
+  const door=(cx,w,hh)=>`M${cx} ${120-hh*.62}L${cx+w*.11} 120L${cx-w*.11} 120Z`;
+  const pines=[[34,1.1],[72,.8],[112,.6],[236,.55],[370,.6],[496,.8],[538,1.1],[572,.75]].map(([x,s])=>pine(x,s)).join("");
+  return`<svg class="land" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="var(--hero-deep)"><path d="${pines}"/><path d="${tent(168,120,64)}"/><path d="${tent(432,132,72)}"/><rect y="110" width="600" height="10"/></g><g fill="var(--hero)"><path d="${door(168,120,64)}"/><path d="${door(432,132,72)}"/></g>
+<g transform="translate(-290 0)"><g class="ember" style="transform-box:fill-box"><path d="M590 120c-14-6-16-22-6-34 2 10 8 12 12 6 0-12 4-18 12-24-2 16 14 22 8 36-4 8-14 14-26 16z" fill="#FFB627"/><path d="M596 120c-8-4-8-12-2-18 2 5 5 5 7 2 1-6 3-8 6-10 0 8 8 10 4 18-3 5-9 7-15 8z" fill="#E8504A"/></g></g></svg>`})();
+function renderTop(){
+  $("#brandname").textContent=S.cfg.name;
+  $("#topnav").innerHTML=`<button data-go="" ${S.view==="register"?'aria-current="page"':""}>Register</button><button data-go="admin" ${S.view.startsWith("admin")?'aria-current="page"':""}>Admin</button>`;
+}
+function renderHero(){
+  const h=$("#hero"),full=S.view==="register"&&!S.ticket,title=S.view.startsWith("admin")?"Camp admin":S.view==="withdraw"?"Withdraw":S.cfg.name;
+  h.className="hero"+(full?"":" slim");
+  const chips=S.cfg.churches.length&&full?`<ul class="churches" aria-label="Churches joining">${S.cfg.churches.map(c=>`<li>${esc(pretty(c))}</li>`).join("")}</ul>`:"";
+  h.innerHTML=`<div class="glow"></div>${buildBunting()}<div class="wrap wide in"><h1>${esc(full?S.cfg.name:title)}</h1>
+  ${full?`<p class="lede">${esc(LEDE)}</p>${S.cfg.details?`<p class="meta">${esc(S.cfg.details)}</p>`:""}${S.cfg.open?`<div class="cta"><button class="btn" id="cta">Register now</button></div>`:""}${chips}`:""}</div>${full?LAND:""}`;
+}
+
+/* ---------- register ---------- */
+function churchOpts(sel){
+  if(!S.cfgReady)return`<option value="">Loading churches…</option>`;
+  if(!S.cfg.churches.length)return`<option value="">No churches yet</option>`;
+  return`<option value="">Choose your church</option>`+S.cfg.churches.map(c=>`<option value="${esc(c)}" ${c===sel?"selected":""}>${esc(pretty(c))}</option>`).join("");
+}
+function memberHTML(m,i){
+  const k=x=>`id="m${i}-${x}" data-i="${i}" data-k="${x}"`;
+  const fe=x=>`<p class="err" id="m${i}-${x}-e" hidden></p>`;
+  return`<div class="person" data-card="${i}"><div class="head"><h3><span class="badge">${i+1}</span>${S.mode==="helper"?`Person ${i+1}`:i===0?"Who is registering":"Family member"}</h3>${i>0?`<button class="btn ghost sm" data-remove="${i}" type="button">Remove</button>`:""}</div>
+  <div class="grid2"><div class="f"><label for="m${i}-last">Last name</label><input type="text" ${k("last")} value="${esc(m.last)}" autocomplete="family-name" autocapitalize="words" spellcheck="false" aria-describedby="m${i}-last-e">${fe("last")}</div>
+  <div class="f"><label for="m${i}-first">First name</label><input type="text" ${k("first")} value="${esc(m.first)}" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="m${i}-first-e">${fe("first")}</div></div>
+  <div class="f"><label for="m${i}-phone">Phone number</label><div class="phone"><select id="m${i}-cc" data-i="${i}" data-k="cc" aria-label="Country code">${COUNTRIES.map(([l,c])=>`<option value="${c}" ${m.cc===c?"selected":""}>${l}${c!=="other"?" "+c:""}</option>`).join("")}</select>
+  <input type="tel" ${k("phone")} value="${esc(m.phone)}" inputmode="tel" autocomplete="tel-national" placeholder="12 34 56 78" aria-describedby="m${i}-phone-e">
+  <input type="text" class="other" id="m${i}-ccOther" data-i="${i}" data-k="ccOther" value="${esc(m.ccOther)}" placeholder="Country code, for example +45" inputmode="tel" aria-label="Other country code" ${m.cc==="other"?"":"hidden"}></div>${fe("cc")}${fe("phone")}</div>
+  <div class="grid2"><fieldset class="f" id="m${i}-gender"><legend>Gender</legend><div class="chips">${GENDERS.map(([v,l])=>`<label class="chip"><input type="radio" name="m${i}-gender" data-i="${i}" data-k="gender" value="${v}" ${m.gender===v?"checked":""}><span>${l}</span></label>`).join("")}</div>${fe("gender")}</fieldset>
+  <div class="f"><label for="m${i}-age">Age</label><input type="number" ${k("age")} value="${esc(m.age)}" min="0" max="110" inputmode="numeric" aria-describedby="m${i}-age-e">${fe("age")}</div></div>
+  <div class="f"><label for="m${i}-church">Church</label><select ${k("church")} aria-describedby="m${i}-church-e">${churchOpts(m.church)}</select>${fe("church")}</div>
+  <div class="f"><label class="switch"><input type="checkbox" ${k("assist")} ${m.assist?"checked":""}><span class="tr"></span><span>Needs special assistance or accessible accommodations</span></label>
+  <div id="m${i}-notewrap" ${m.assist?"":"hidden"}><label for="m${i}-note" class="hint">Tell us what would help. We will do our best, but we can't promise every request. Optional.</label><textarea ${k("note")} maxlength="200">${esc(m.note)}</textarea></div></div></div>`;
+}
+function renderMembers(){$("#members").innerHTML=draft.map(memberHTML).join("")}
+function registerHTML(){
+  if(!S.cfg.open)return`<div class="card"><h2>Registration is closed</h2><p class="sub">The camp is not taking new registrations right now. If you already registered and can't come, you can still withdraw below.</p></div>
+  <p class="foot"><button class="linkbtn" data-go="withdraw">Withdraw a registration</button></p>`;
+  return`<div class="card" id="formcard"><h2>Register your family</h2><p class="sub">Add each person who is coming. Names are saved in capital letters.</p>
+  ${S.noconfig?`<div class="notice bad" style="margin-top:14px">This site isn't connected to its database yet. Registrations can't be saved until the setup is finished.</div>`:S.slow&&!S.cfgReady?`<div class="notice" style="margin-top:14px">Still reaching the camp server. You can keep typing.</div>`:""}
+  <form id="regform" novalidate style="margin-top:18px">
+  <fieldset class="f modes" id="modes"><legend>Who are you registering?</legend><div class="chips">
+  <label class="chip"><input type="radio" name="mode" value="family" ${S.mode==="family"?"checked":""}><span>My family</span></label>
+  <label class="chip"><input type="radio" name="mode" value="helper" ${S.mode==="helper"?"checked":""}><span>Other people, as a helper</span></label></div>
+  <p class="hint">${S.mode==="family"?"Everyone shares one registration number. Withdrawing the number withdraws the whole family.":"For a registration helper. Each person gets their own registration number, so only the person who withdraws is removed."}</p></fieldset>
+  ${S.mode==="helper"?`<div class="f" style="margin-top:14px"><label for="by">Your name <span class="hint">(optional)</span></label><input type="text" id="by" value="${esc(S.by)}" maxlength="80" autocomplete="name" placeholder="So the camp team knows who registered them"></div>`:""}
+  <div id="members" style="margin-top:14px"></div>
+  <div class="hp" aria-hidden="true"><label>Website<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" type="button" id="addm">${S.mode==="helper"?"+ Add another person":"+ Add another family member"}</button></div>
+  <div class="person" style="margin-top:16px"><div class="head"><h3><span class="badge">@</span>${S.mode==="helper"?"Your email":"Confirmation email"}</h3></div>
+  <div class="f"><label for="email">Email address</label><input type="email" id="email" value="${esc(S.email)}" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="email-e email-h">
+  <p class="hint" id="email-h">${S.mode==="helper"?"The numbers for everyone go to this address, and so do withdrawal notices. Use your own email if the people don't have one. Phone: use the person's number, or your own if they have none.":"We send the registration number here, once for the whole family. We also tell you here if you withdraw."}</p><p class="err" id="email-e" hidden></p></div></div>
+  <p class="err" id="formerr" role="alert" hidden style="margin-top:12px"></p>
+  <button class="btn wide" id="submit" type="submit" style="margin-top:18px">Register</button></form></div>
+  <p class="foot">Can't come anymore? <button class="linkbtn" data-go="withdraw">Withdraw a registration</button></p>`;
+}
+function ticketHTML(r){
+  const confetti=Array.from({length:22},(_,i)=>{const c=["#FFB627","#E8504A","#4BD3A0","#4FB0F0","#fff"][i%5],x=Math.round(Math.random()*100),dx=Math.round((Math.random()-.5)*160),dy=Math.round(60+Math.random()*140),rot=Math.round((Math.random()-.5)*540);
+    return`<i style="left:${x}%;background:${c};--dx:${dx}px;--dy:${dy}px;--r:${rot}deg;animation-delay:${(i*.03).toFixed(2)}s"></i>`}).join("");
+  const mailPart=r.mail==="sent"?`<p class="notice good" style="text-align:center">We emailed ${r.separate&&r.numbers.length>1?"these numbers":"this number"} to ${esc(r.email)}. Check your spam folder if it doesn't show up.</p>`
+    :`<p class="notice" style="text-align:center">We couldn't send the confirmation email to ${esc(r.email)}. Copy or write down ${r.separate&&r.numbers.length>1?"the numbers":"the number"} now.</p>`;
+  const many=r.separate&&r.numbers.length>1;
+  const top=many?`<span class="status on">Active</span><h2 style="margin-top:12px">${r.numbers.length} people registered</h2><p class="sub">Each person has their own registration number</p>
+    <ul class="nums">${r.numbers.map(n=>`<li><span class="nm">${esc(n.last)}, ${esc(n.first)}<span class="hint"> ${esc(pretty(n.church))}</span></span><span class="n">${esc(n.no)}</span></li>`).join("")}</ul>
+    <p class="hint">Keep these safe. To withdraw one person, use only that person's number.</p>`
+    :`<span class="status on">Active</span><h2 style="margin-top:12px">${r.separate?"Registered":"You are registered"}</h2><p class="sub">Your registration number</p><div class="no" id="regno">${esc(r.no)}</div>
+    <p class="hint">Keep it safe. You need it to withdraw.</p>`;
+  const bot=many?"":`<ul>${r.members.map(m=>`<li><b>${esc(m.last)}, ${esc(m.first)}</b><span class="hint">${esc(pretty(m.church))}</span></li>`).join("")}</ul>`;
+  return`<div class="ticket"><div class="confetti" aria-hidden="true">${confetti}</div>
+  <div class="top1">${top}</div><div class="perf"></div>
+  <div class="bot">${bot}<div class="stack"><button class="btn wide" id="copyno">${many?"Copy all numbers":"Copy registration number"}</button>${mailPart}
+  <button class="btn ghost wide" id="another">${r.separate?"Register more people":"Register another family"}</button></div></div></div>
+  <p class="foot"><button class="linkbtn" data-go="withdraw">Withdraw a registration</button></p>`;
+}
+function showEmailErr(msg){const p=$("#email-e"),c=$("#email");if(p){p.textContent=msg||"";p.hidden=!msg}if(c){if(msg)c.setAttribute("aria-invalid","true");else c.removeAttribute("aria-invalid")}}
+function showErr(i,k,msg){
+  const p=$(`#m${i}-${k}-e`),c=$(`#m${i}-${k}`);if(p){p.textContent=msg||"";p.hidden=!msg}
+  if(c){if(msg)c.setAttribute("aria-invalid","true");else c.removeAttribute("aria-invalid")}
+}
+async function submitReg(ev){
+  ev.preventDefault();const fe=$("#formerr");fe.hidden=true;
+  const errs=draft.map(validateMember);let first=null;
+  const ee=emailError(S.email);showEmailErr(ee);
+  errs.forEach((e,i)=>{["last","first","cc","phone","gender","age","church"].forEach(k=>{showErr(i,k,e[k]);if(e[k]&&!first)first=[i,k]})});
+  if(first){const [i,k]=first,el=$(`#m${i}-${k==="cc"?"ccOther":k}`)||$(`#m${i}-${k}`);el?.focus();el?.scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(ee){$("#email")?.focus();$("#email")?.scrollIntoView({block:"center",behavior:"smooth"});return}
+  const btn=$("#submit"),members=draft.map(toStored);
+  btn.disabled=true;btn.textContent="Registering…";
+  const fail=m=>{btn.disabled=false;btn.textContent="Register";fe.textContent=m;fe.hidden=false};
+  try{
+    const email=S.email.trim();
+    const helper=S.mode==="helper";
+    const r=await api("register",{members,email,separate:helper,by:helper?S.by:"",website:$("#hp")?.value||""});
+    if(r&&r.ok){S.ticket={no:r.no,mail:r.mail,email,separate:!!r.separate,numbers:r.numbers||[],members:r.members&&r.members.length?r.members:members};draft=[newMember()];S.email="";S.by="";render();window.scrollTo({top:0});return}
+    if(r&&r.error==="invalid"){(r.details||[]).forEach(d=>d.i<0?showEmailErr(d.msg):showErr(d.i,d.field,d.msg));return fail("Please check the fields marked in red.")}
+    if(r&&r.error==="closed"){S.cfg.open=false;return render()}
+    if(r&&r.error==="busy")return fail("Many people are registering right now. Wait a minute and try again.");
+    fail("We couldn't save the registration. Try again in a moment.");
+  }catch(e){fail(e.message==="noconfig"?"This site isn't connected to its database yet.":"We couldn't reach the camp server. Check your connection and try again.")}
+}
+
+/* ---------- withdraw ---------- */
+function withdrawHTML(){
+  const w=S.wd;
+  if(w?.done)return`<div class="card"><span class="status off">Withdrawn</span><h2 style="margin-top:12px">Registration withdrawn</h2><p class="sub">${esc(w.no)} is now withdrawn for everyone listed.</p>
+    <ul class="latest">${w.names.map(n=>`<li><span class="nm">${esc(n)}</span></li>`).join("")}</ul>
+    ${w.mail==="sent"?`<p class="notice good" style="margin-top:14px">We emailed a confirmation to ${esc(w.email)}.</p>`:""}<div class="row" style="margin-top:16px"><button class="btn" data-go="">Back to registration</button></div></div>`;
+  return`<div class="card"><h2>Withdraw a registration</h2><p class="sub">Withdrawing removes everyone under the registration number. If a helper registered you on your own, your number covers only you.</p>
+  <form id="wdform" novalidate style="margin-top:16px;display:grid;gap:16px"><div class="f"><label for="wdno">Registration number</label><input type="text" id="wdno" placeholder="CC27-ABC123" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(w?.input||"")}" aria-describedby="wdno-e"><p class="err" id="wdno-e" role="alert" ${w?.err?"":"hidden"}>${esc(w?.err||"")}</p></div>
+  <label class="switch check"><input type="checkbox" id="wdsure"><span class="tr"></span><span>I'm sure I want to withdraw everyone under this registration number.</span></label>
+  <button class="btn danger wide" id="wdgo" type="submit" disabled>Withdraw registration</button></form></div>
+  <p class="foot"><button class="linkbtn" data-go="">Back to registration</button></p>`;
+}
+async function submitWd(ev){
+  ev.preventDefault();const raw=$("#wdno").value,no=normNo(raw),b=$("#wdgo");
+  const err=m=>{S.wd={input:raw,err:m};b.disabled=!$("#wdsure").checked;b.textContent="Withdraw registration";$("#wdno-e").textContent=m;$("#wdno-e").hidden=false;$("#wdno").setAttribute("aria-invalid","true");$("#wdno").focus()};
+  if(!no)return err("Enter the registration number from your confirmation. It looks like CC27-ABC123.");
+  b.disabled=true;b.textContent="Withdrawing…";
+  try{
+    const r=await api("withdraw",no);
+    if(r&&r.ok){S.wd={done:true,no:r.no,names:r.names,mail:r.mail,email:r.email};return render()}
+    const m={notfound:"We can't find that registration number. Check it for typos.",already:"This registration is already withdrawn.",busy:"Too many attempts. Try again in a few minutes.",format:"Enter the registration number from your confirmation. It looks like CC27-ABC123."};
+    err(m[r&&r.error]||"We couldn't withdraw it. Try again in a moment.");
+  }catch(e){err(e.message==="noconfig"?"This site isn't connected to its database yet.":"We couldn't reach the camp server. Check your connection and try again.")}
+}
+
+/* ---------- admin session ---------- */
+function loginHTML(){
+  return`<div class="card" style="max-width:460px;margin:0 auto"><h2>Admin log in</h2><p class="sub">Sign in with the Google account that the camp superadmin enrolled for you. Other accounts can't open the admin pages.</p>
+  ${!CFG.GOOGLE_CLIENT_ID||S.noconfig?`<div class="notice bad" style="margin-top:14px">Admin sign-in isn't set up yet. The site needs its Google client ID and server address in config.js.</div>`
+  :`<div id="gsi" class="gsi" aria-label="Sign in with Google"></div><p class="hint" id="gsiwait" style="text-align:center">Loading Google sign-in…</p>`}
+  <p class="err" id="loginerr" role="alert" style="margin-top:12px" ${S.loginErr?"":"hidden"}>${esc(S.loginErr)}</p></div>`;
+}
+let gsiReady=false;
+function mountGoogle(){
+  const box=$("#gsi");if(!box)return;
+  const tryMount=()=>{
+    if(!(window.google&&google.accounts&&google.accounts.id))return false;
+    if(!gsiReady){google.accounts.id.initialize({client_id:CFG.GOOGLE_CLIENT_ID,callback:onGoogle,auto_select:false,cancel_on_tap_outside:true});gsiReady=true}
+    google.accounts.id.renderButton(box,{type:"standard",theme:"filled_blue",size:"large",text:"signin_with",shape:"pill",logo_alignment:"left",width:Math.min(300,Math.max(200,box.clientWidth||300))});
+    const w=$("#gsiwait");if(w)w.hidden=true;return true};
+  if(tryMount())return;
+  let n=0;const t=setInterval(()=>{
+    if(!$("#gsi")){clearInterval(t);return}
+    if(tryMount()){clearInterval(t);return}
+    if(++n>40){clearInterval(t);const w=$("#gsiwait");if(w)w.textContent="Google sign-in didn't load. Check your connection and reload the page."}},250);
+}
+async function onGoogle(resp){
+  S.loginErr="";const w=$("#gsiwait");if(w){w.hidden=false;w.textContent="Signing in…"}
+  try{
+    const r=await api("adminLogin",resp&&resp.credential);
+    if(r&&r.ok){S.token=r.token;S.me=r.me;store.set("cc_token",r.token);S.regsReady=false;S.teamReady=false;render();try{await loadAdmin()}catch(e){}refreshData();return}
+    S.loginErr=({notadmin:`${r.email||"This Google account"} isn't enrolled as an admin. Ask the camp superadmin to add it.`,badtoken:"Google sign-in didn't complete. Try again."})[r&&r.error]||"We couldn't sign you in. Try again in a moment.";
+  }catch(e){S.loginErr="We couldn't reach the camp server. Try again."}
+  render();
+}
+function clearSession(){S.token=null;S.me=null;S.people=[];S.regsReady=false;S.log=[];S.logReady=false;S.team=[];S.teamReady=false;S.tf=null;store.del("cc_token")}
+function sessionEnded(){clearSession();S.loginErr="Your session ended. Sign in again.";render()}
+async function loadAdmin(){
+  const r=await adm("adminData");
+  if(!r.ok)throw new Error("load");
+  S.people=r.people;S.me=r.me;S.cfg={...S.cfg,...r.config};S.sheetUrl=r.sheetUrl;S.regsReady=true;
+}
+async function loadTeam(){try{const r=await adm("adminTeam");if(r.ok){S.team=r.team;S.teamReady=true;if(S.view==="admin-team"&&$("#adminbody"))$("#adminbody").innerHTML=teamHTML()}}catch(e){}}
+async function loadLog(){try{const r=await adm("adminLog");if(r.ok){S.log=r.log;S.logReady=true;if(S.view==="admin-activity"&&$("#adminbody"))$("#adminbody").innerHTML=activityHTML()}}catch(e){}}
+async function setStatus(no,idx,status){
+  const r=await adm("adminSetStatus",no,idx||0,status);
+  if(!r.ok)throw new Error("set");
+  await loadAdmin();
+}
+
+/* ---------- admin views ---------- */
+const SUPER_VIEWS=["admin-team","admin-setup","admin-activity"];
+function tabsHTML(){
+  const t=[["admin","Dashboard"],["admin-people","People"]];
+  if(isSuper())t.push(["admin-team","Team"],["admin-setup","Setup"],["admin-activity","Activity"]);
+  const me=S.me||{};
+  return`<div class="who"><span>${esc(me.name||me.email||"")}</span><span class="tag" style="margin-left:0">${isSuper()?"Superadmin":"Coordinator"+(me.church?", "+esc(pretty(me.church)):"")}</span></div>
+  <div class="tabs" role="tablist">${t.map(([v,l])=>`<button role="tab" data-go="${v}" aria-selected="${S.view===v}">${l}</button>`).join("")}<button class="linkbtn" id="logout" style="margin-left:auto">Log out</button></div>`;
+}
+function stats(){
+  const regs=allRegs(),people=allPeople(),act=people.filter(p=>p.status==="ACTIVE"),wd=people.filter(p=>p.status==="WITHDRAWN");
+  const mine=!isSuper()&&S.me&&S.me.church;const order=mine?[S.me.church]:[...S.cfg.churches];if(!mine)people.forEach(p=>{if(!order.includes(p.church))order.push(p.church)});
+  const tally=arr=>order.map(c=>({label:pretty(c),val:arr.filter(p=>p.church===c).length}));
+  const age=[["Under 13",p=>p.age<13],["13 to 17",p=>p.age>=13&&p.age<18],["18 and over",p=>p.age>=18]].map(([l,f])=>({label:l,val:act.filter(f).length}));
+  const gen=GENDERS.map(([v,l])=>({label:l,val:act.filter(p=>p.gender===v).length}));
+  return{regs,people,act,wd,byAct:tally(act),byWd:tally(wd),age,gen,assist:act.filter(p=>p.assist).length,groups:regs.filter(r=>r.members.some(m=>m.status==="ACTIVE")).length};
+}
+function barsHTML(rows,cls){
+  const max=Math.max(1,...rows.map(r=>r.val));
+  return`<ul class="bars ${cls||""}">${rows.map(r=>`<li><span class="n" title="${esc(r.label)}">${esc(r.label)}</span><span class="t"><i style="width:${r.val/max*100}%"></i></span><span class="v">${r.val}</span></li>`).join("")}</ul>`;
+}
+function segHTML(rows){
+  const tot=rows.reduce((a,r)=>a+r.val,0),cols=["var(--s1)","var(--s2)","var(--s3)"];
+  if(!tot)return`<p class="hint" style="margin-top:14px">No active participants yet.</p>`;
+  return`<div class="seg" role="img" aria-label="${esc(rows.map(r=>r.label+" "+r.val).join(", "))}">${rows.filter(r=>r.val>0).map(r=>`<i style="flex-grow:${r.val};background:${cols[rows.indexOf(r)]}"></i>`).join("")}</div>
+  <ul class="legend">${rows.map((r,i)=>`<li><span class="sw" style="background:${cols[i]}"></span>${esc(r.label)}<b>${r.val}</b></li>`).join("")}</ul>`;
+}
+const TENT=`<svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true"><path d="M2 42 L32 6 L62 42z" fill="var(--hero)"/><path d="M32 42 L32 24 L22 42z" fill="var(--gold)"/><path d="M32 6 L32 0" stroke="var(--mut)" stroke-width="2"/></svg>`;
+function dashHTML(){
+  if(!S.regsReady)return`<div class="stack"><div class="skel"></div><div class="skel"></div></div>`;
+  const s=stats();
+  if(!s.people.length)return`<div class="card"><div class="empty">${TENT}<b>No registrations yet</b>Share the registration link with your church. New registrations show up here as they come in.</div></div>`;
+  const cp=S.cfg.capacity;
+  const capLine=cp>0?`<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${cp}" aria-valuenow="${s.act.length}"><i style="width:${Math.min(100,s.act.length/cp*100)}%"></i></div><p class="cap">${s.act.length} of ${cp} places taken${s.act.length>cp?". The camp is over capacity.":""}</p>`:`<p class="cap">${s.groups} ${s.groups===1?"registration":"registrations"} so far.</p>`;
+  const latest=[...s.regs].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,6);
+  return`<div class="dash"><div class="span"><div class="tile main"><div class="lab">Active participants</div><div class="num">${s.act.length}</div>${capLine}</div></div>
+  <div class="kpi3 span"><div class="tile"><div class="lab">Registrations</div><div class="num">${s.groups}</div></div><div class="tile"><div class="lab">Withdrawn</div><div class="num">${s.wd.length}</div></div><div class="tile"><div class="lab">Need assistance</div><div class="num">${s.assist}</div></div></div>
+  ${isSuper()?`<div class="card"><h2>Active by church</h2>${barsHTML(s.byAct)}</div>
+  <div class="card"><h2>Withdrawn by church</h2>${s.wd.length?barsHTML(s.byWd,"off"):`<div class="empty"><b>No withdrawals</b>Everyone who registered is still coming.</div>`}</div>`:""}
+  <div class="card"><h2>Ages</h2>${segHTML(s.age)}</div><div class="card"><h2>Gender</h2>${segHTML(s.gen)}</div>
+  <div class="card span"><h2>Latest registrations</h2><ul class="latest">${latest.map(r=>`<li><span><span class="nm">${esc(r.members[0].last)}, ${esc(r.members[0].first)}${r.members.length>1?` and ${r.members.length-1} more`:""}</span><br><span class="sm">${esc(r.no)} · ${esc(pretty(r.members[0].church))}</span></span><span class="sm">${esc(rel(r.at))}</span></li>`).join("")}</ul></div></div>`;
+}
+function filteredRegs(){
+  const q=up(S.q);
+  return allRegs().filter(r=>{
+    const act=r.members.some(m=>m.status==="ACTIVE");
+    if(S.fStatus==="ACTIVE"&&!act)return false;if(S.fStatus==="WITHDRAWN"&&act)return false;
+    if(S.fStatus==="ASSIST"&&!r.members.some(m=>m.assist))return false;
+    if(S.fChurch&&!r.members.some(m=>m.church===S.fChurch))return false;
+    if(q){const hay=up(r.no+" "+r.members.map(m=>`${m.last} ${m.first} ${m.phone} ${m.church} ${m.email||""} ${m.by||""}`).join(" "));if(!hay.includes(q))return false}
+    return true}).sort((a,b)=>b.at.localeCompare(a.at));
+}
+function listHTML(){
+  if(!S.regsReady)return`<div class="skel"></div>`;
+  const rows=filteredRegs();
+  if(!rows.length)return`<div class="card"><div class="empty">${TENT}<b>${allRegs().length?"No matches":"No registrations yet"}</b>${allRegs().length?"Try a different search or filter.":"They will appear here as families register."}</div></div>`;
+  return rows.slice(0,S.limit).map(r=>{
+    const act=r.members.some(m=>m.status==="ACTIVE"),churches=[...new Set(r.members.map(m=>pretty(m.church)))].join(", "),ask=S.confirm===r.no;
+    return`<article class="reg ${act?"":"gone"}"><div class="rh"><span class="rn">${esc(r.no)}</span><span class="status ${act?"on":"off"}">${act?"Active":"Withdrawn"}</span></div>
+    <p class="meta">${esc(churches)} · registered ${esc(when(r.at))}${r.members[0].email?` · ${esc(r.members[0].email)}`:""}${r.members[0].by?` · by ${esc(pretty(r.members[0].by))}`:""}</p>
+    ${r.members.map(m=>`<div class="mem"><div><div class="who">${esc(m.last)}, ${esc(m.first)}${m.assist?`<span class="tag">Assistance</span>`:""}</div><div class="det">${m.age} · ${esc(cap(m.gender))} · ${esc(m.phone)}${m.note?`<br>${esc(m.note)}`:""}</div></div>
+    <button class="btn ghost sm" data-act="${m.status==="ACTIVE"?"WITHDRAWN":"ACTIVE"}" data-no="${esc(r.no)}" data-idx="${m.idx}">${m.status==="ACTIVE"?"Withdraw":"Reactivate"}</button></div>`).join("")}
+    <div class="row" style="margin-top:12px">${act?(ask?`<button class="btn danger sm" data-act="WITHDRAWN" data-no="${esc(r.no)}">Confirm withdraw all</button><button class="btn ghost sm" data-confirm="">Cancel</button>`:`<button class="btn ghost sm" data-confirm="${esc(r.no)}">Withdraw whole registration</button>`):`<button class="btn ghost sm" data-act="ACTIVE" data-no="${esc(r.no)}">Reactivate whole registration</button>`}</div></article>`}).join("")
+    +(rows.length>S.limit?`<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="more">Show more (${rows.length-S.limit})</button></div>`:"");
+}
+function peopleHTML(){
+  const opts=`<option value="">All churches</option>`+[...new Set([...S.cfg.churches,...allPeople().map(p=>p.church)])].map(c=>`<option value="${esc(c)}" ${S.fChurch===c?"selected":""}>${esc(pretty(c))}</option>`).join("");
+  const f=[["ALL","All"],["ACTIVE","Active"],["WITHDRAWN","Withdrawn"],["ASSIST","Needs assistance"]];
+  const sheet=/^https:\/\//.test(S.sheetUrl)?`<a class="btn ghost sm" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Open Google Sheet</a>`:"";
+  return`<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="font:400 1.45rem/1.1 var(--display)">People</h2><div class="row">${sheet}<button class="btn sm" id="xlsx">Download Excel</button><button class="btn ghost sm" id="csv">CSV</button></div></div>
+  <div class="tools"><div class="f"><label class="sr" for="q">Search</label><input type="search" id="q" placeholder="Search name, number, phone, email or church" value="${esc(S.q)}"></div>${isSuper()?`<div class="f"><label class="sr" for="fc">Church</label><select id="fc">${opts}</select></div>`:""}</div>
+  <div class="fchips" style="margin-bottom:14px">${f.map(([v,l])=>`<button data-f="${v}" aria-pressed="${S.fStatus===v}">${l}</button>`).join("")}</div><div id="plist">${listHTML()}</div>`;
+}
+function setupHTML(){
+  if(!S.setup)S.setup={name:S.cfg.name,details:S.cfg.details,capacity:S.cfg.capacity||"",open:S.cfg.open,churches:[...S.cfg.churches]};
+  const st=S.setup;
+  return`<div class="card"><h2>Camp details</h2><p class="sub">Shown at the top of the registration page.</p>
+  <div class="grid2" style="margin-top:12px"><div class="f"><label for="sname">Camp name</label><input type="text" id="sname" value="${esc(st.name)}" maxlength="80"></div>
+  <div class="f"><label for="capin">Total places</label><input type="number" id="capin" min="0" inputmode="numeric" value="${esc(st.capacity)}"><span class="hint">Optional. Shows a progress bar on the dashboard.</span></div></div>
+  <div class="f" style="margin-top:12px"><label for="sdet">Dates and venue</label><input type="text" id="sdet" value="${esc(st.details)}" maxlength="200"></div>
+  <label class="switch" style="margin-top:8px"><input type="checkbox" id="sopen" ${st.open?"checked":""}><span class="tr"></span><span>Registration is open</span></label></div>
+  <div class="card"><h2>Churches</h2><p class="sub">These appear in the registration form. Import a column of names from Excel or CSV, or type them in.</p>
+  <ul class="cl" id="cl">${st.churches.map((c,i)=>`<li>${esc(pretty(c))}<button data-rm="${i}" aria-label="Remove ${esc(pretty(c))}">×</button></li>`).join("")||`<li style="padding-right:14px">No churches yet</li>`}</ul>
+  <div class="row"><div class="f" style="flex:1;min-width:200px"><label class="sr" for="newch">Church name</label><input type="text" id="newch" placeholder="Church name" autocomplete="off"></div><button class="btn sm" id="addch">Add church</button></div>
+  <div class="row" style="margin-top:12px"><label class="btn ghost sm" for="imp" style="cursor:pointer">Import from Excel or CSV</label><input type="file" id="imp" class="sr" accept=".xlsx,.xls,.csv"><span class="hint">First column, one church per row.</span></div></div>
+  <div class="row" style="margin-top:16px"><button class="btn" id="savesetup">Save setup</button></div>`;
+}
+function activityHTML(){
+  if(!S.logReady)return`<div class="skel"></div>`;
+  return`<div class="card"><h2>Admin activity</h2><p class="sub">Logins, withdrawals, reactivations, setup changes and team changes. Kept in the separate admin sheet.</p>
+  ${S.log.length?`<ul class="log">${S.log.map(l=>`<li><span><b>${esc(cap(l.action))}</b> ${esc(l.ref||"")} <span class="hint">${esc(l.detail||"")}</span></span><span class="hint">${esc(l.by)} · ${esc(when(l.at))}</span></li>`).join("")}</ul>`:`<div class="empty">${TENT}<b>Nothing yet</b>Admin changes will be listed here.</div>`}</div>`;
+}
+function blankTf(){return{email:"",name:"",role:"ADMIN",church:"",notify:true,active:true,editing:false}}
+function teamHTML(){
+  if(!S.teamReady)return`<div class="skel"></div>`;
+  if(!S.tf)S.tf=blankTf();
+  const f=S.tf,covered=new Set(S.team.filter(m=>m.active&&m.role==="ADMIN").map(m=>up(m.church)));
+  const missing=S.cfg.churches.filter(c=>!covered.has(c));
+  const rows=S.team.map(m=>{const ask=S.tConfirm===m.email;
+    return`<li class="tm ${m.active?"":"gone"}"><div class="tmi"><div class="who2">${esc(m.name||m.email)}</div><div class="det">${m.name?esc(m.email)+" · ":""}${m.role==="SUPERADMIN"?"All churches":esc(pretty(m.church)||"No church")}${m.notify?"":" · No email alerts"}</div></div>
+    <div class="tma"><span class="tag" style="margin:0">${ROLE_LABEL[m.role]||esc(m.role)}</span>${m.active?"":`<span class="status off">Off</span>`}
+    <button class="btn ghost sm" data-tedit="${esc(m.email)}">Edit</button>
+    ${ask?`<button class="btn danger sm" data-trmok="${esc(m.email)}">Remove for good</button><button class="btn ghost sm" data-trmno="">Cancel</button>`:`<button class="btn ghost sm" data-trm="${esc(m.email)}">Remove</button>`}</div></li>`}).join("");
+  return`<div class="card"><h2>Team</h2><p class="sub">Only the Google accounts listed here can open the admin pages. Coordinators see their own church. Superadmins see every church and manage this list.</p>
+  ${missing.length?`<div class="notice" style="margin-top:12px"><b>No coordinator yet:</b> ${missing.map(c=>esc(pretty(c))).join(", ")}</div>`:""}
+  ${S.team.length?`<ul class="tl">${rows}</ul>`:`<div class="empty">${TENT}<b>No admins yet</b>Add the first one below.</div>`}</div>
+  <div class="card"><h2>${f.editing?"Edit admin":"Add an admin"}</h2><p class="sub">Use the exact Google account the person will sign in with. A Gmail address works, and so does an email at a company or school that uses Google.</p>
+  <div class="grid2" style="margin-top:12px"><div class="f"><label for="tf-email">Google account email</label><input type="email" id="tf-email" value="${esc(f.email)}" ${f.editing?"readonly":""} autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email"></div>
+  <div class="f"><label for="tf-name">Name</label><input type="text" id="tf-name" value="${esc(f.name)}" maxlength="80" autocomplete="off" placeholder="Optional"></div>
+  <div class="f"><label for="tf-role">Role</label><select id="tf-role"><option value="ADMIN" ${f.role==="ADMIN"?"selected":""}>Coordinator (one church)</option><option value="SUPERADMIN" ${f.role==="SUPERADMIN"?"selected":""}>Superadmin (everything)</option></select></div>
+  ${f.role==="ADMIN"?`<div class="f"><label for="tf-church">Church</label><select id="tf-church"><option value="">Choose a church</option>${S.cfg.churches.map(c=>`<option value="${esc(c)}" ${f.church===c?"selected":""}>${esc(pretty(c))}</option>`).join("")}</select></div>`:""}</div>
+  <label class="switch" style="margin-top:10px"><input type="checkbox" id="tf-notify" ${f.notify?"checked":""}><span class="tr"></span><span>Email me when someone registers or withdraws</span></label>
+  <label class="switch"><input type="checkbox" id="tf-active" ${f.active?"checked":""}><span class="tr"></span><span>Account is active</span></label>
+  <p class="err" id="tferr" role="alert" style="margin-top:10px" ${S.tfErr?"":"hidden"}>${esc(S.tfErr)}</p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="tsave">${f.editing?"Save changes":"Add admin"}</button>${f.editing?`<button class="btn ghost" id="tcancel">Cancel</button>`:""}</div></div>`;
+}
+async function saveMember(){
+  const f=S.tf,b=$("#tsave");S.tfErr="";
+  const showE=m=>{S.tfErr=m;const e=$("#tferr");if(e){e.textContent=m;e.hidden=!m}};
+  if(emailError(f.email))return showE("Enter a valid email address for the Google account.");
+  if(f.role==="ADMIN"&&!f.church)return showE("Choose the church this coordinator looks after.");
+  b.disabled=true;
+  try{
+    const r=await adm("adminSaveMember",{email:f.email.trim(),name:f.name,role:f.role,church:f.role==="ADMIN"?f.church:"",notify:f.notify,active:f.active});
+    if(r&&r.ok){const was=f.editing;S.tf=blankTf();await loadTeam();toast(was?"Changes saved":"Admin added");return}
+    showE(({lastsuper:"There must be at least one active superadmin.",needchurch:"Choose the church this coordinator looks after.",invalid:"Check the email address and church.",forbidden:"Only a superadmin can change the team."})[r&&r.error]||"We couldn't save that. Try again.");
+  }catch(e){if(e.message!=="auth")showE("We couldn't reach the camp server. Try again.")}
+  b.disabled=false;
+}
+async function removeMember(email){
+  try{
+    const r=await adm("adminRemoveMember",email);S.tConfirm=null;
+    if(r&&r.ok){await loadTeam();toast("Admin removed");return}
+    toast(r&&r.error==="lastsuper"?"You can't remove the last active superadmin.":"We couldn't remove that admin.");$("#adminbody").innerHTML=teamHTML();
+  }catch(e){if(e.message!=="auth")toast("We couldn't reach the camp server.")}
+}
+function exportRows(){return allPeople().slice().sort((a,b)=>a.no.localeCompare(b.no)||a.idx-b.idx).map(p=>({"REGISTRATION NO":p.no,"STATUS":p.status,"LAST NAME":p.last,"FIRST NAME":p.first,"PHONE":p.phone,"EMAIL":p.email||"","REGISTERED BY":p.by||"","GENDER":p.gender,"AGE":p.age,"CHURCH":p.church,"SPECIAL ASSISTANCE":p.assist?"YES":"NO","ASSISTANCE NOTE":p.note||"","REGISTERED":p.at,"WITHDRAWN":p.wat||"","ROOM":p.room||"","FEE PAID":p.fee||""}))}
+function saveFile(name,blob){
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("File ready")}
+  catch(e){toast("Downloads are blocked here. Use Open Google Sheet instead.")}
+}
+function exportCsv(){
+  const rows=exportRows();if(!rows.length)return toast("Nothing to export yet.");
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"',h=Object.keys(rows[0]);
+  saveFile("church-camp-2027.csv",new Blob(["\uFEFF"+[h.map(q).join(","),...rows.map(r=>h.map(k=>q(r[k])).join(","))].join("\r\n")],{type:"text/csv;charset=utf-8"}));
+}
+function exportXlsx(){
+  const rows=exportRows();if(!rows.length)return toast("Nothing to export yet.");
+  if(!window.XLSX)return exportCsv();
+  const wb=XLSX.utils.book_new(),s=stats();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Participants");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(s.byAct.map((r,i)=>({"CHURCH":up(r.label),"ACTIVE":r.val,"WITHDRAWN":s.byWd[i].val}))),"By church");
+  saveFile("church-camp-2027.xlsx",new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+}
+async function importChurches(file){
+  try{
+    let names=[];
+    if(/\.csv$/i.test(file.name)){names=(await file.text()).split(/\r?\n/).map(l=>l.split(/[;,\t]/)[0].replace(/^"|"$/g,""))}
+    else if(window.XLSX){const wb=XLSX.read(await file.arrayBuffer());names=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}).map(r=>r[0])}
+    else return toast("Excel import is still loading. Try again or use a CSV file.");
+    names=names.map(up).filter(n=>n&&!/^(CHURCH|CHURCH NAME|CHURCHES|NAME)$/.test(n));
+    const set=new Set(S.setup.churches.map(up));names.forEach(n=>set.add(n));S.setup.churches=[...set];S.setupDirty=true;
+    toast(`${names.length} names read from the file`);$("#adminbody").innerHTML=setupHTML()
+  }catch(e){toast("We couldn't read that file.")}
+}
+async function saveSetup(){
+  const b=$("#savesetup");b.disabled=true;
+  try{const r=await adm("adminSaveSetup",{...S.setup});if(!r.ok)throw new Error("save");await loadAdmin();S.setupDirty=false;S.setup=null;toast("Setup saved");renderTop()}
+  catch(e){if(e.message!=="auth")toast("We couldn't save the setup. Try again.")}
+  b.disabled=false;
+}
+function adminHTML(){
+  if(!S.token)return loginHTML();
+  if(SUPER_VIEWS.includes(S.view)&&!isSuper())S.view="admin";
+  const body={admin:dashHTML,"admin-people":peopleHTML,"admin-team":teamHTML,"admin-setup":setupHTML,"admin-activity":activityHTML}[S.view]();
+  return tabsHTML()+`<div id="adminbody">${body}</div>`;
+}
+
+/* ---------- render ---------- */
+function renderMain(){
+  const m=$("#main");
+  if(S.view==="register"){m.className="wrap";m.innerHTML=S.ticket?ticketHTML(S.ticket):registerHTML();if(!S.ticket&&$("#members"))renderMembers()}
+  else if(S.view==="withdraw"){m.className="wrap";m.innerHTML=withdrawHTML()}
+  else{m.className="wrap wide";m.innerHTML=adminHTML();if(!S.token)mountGoogle()}
+}
+function render(){renderTop();renderHero();renderMain()}
+function go(v){
+  S.view=v===""?"register":v;
+  if(S.view!=="register")S.ticket=null;if(S.view!=="withdraw")S.wd=null;
+  if(S.view!=="admin-setup"){S.setup=null;S.setupDirty=false}
+  if(S.view!=="admin-team"){S.tf=null;S.tfErr="";S.tConfirm=null}
+  if(SUPER_VIEWS.includes(S.view)&&!isSuper()&&S.token)S.view="admin";
+  try{history.replaceState(null,"",S.view==="register"?location.pathname+location.search:"#"+(S.view.startsWith("admin")?"admin":S.view))}catch(e){}
+  render();window.scrollTo({top:0});
+  if(S.view==="admin-activity"&&S.token)loadLog();
+  if(S.view==="admin-team"&&S.token)loadTeam();
+}
+function refreshData(){ // after data arrives from the server
+  renderTop();
+  if(S.view==="register"&&!S.ticket){
+    const untouched=!S.email&&!S.by&&!draft.some(m=>m.last||m.first||m.phone||m.age||m.church);
+    if(untouched)render();else{$$('select[data-k="church"]').forEach(s=>{const i=+s.dataset.i;s.innerHTML=churchOpts(draft[i]?.church)});renderHero()}
+  }else if(S.view.startsWith("admin")&&S.token){
+    if(S.view==="admin"&&$("#adminbody"))$("#adminbody").innerHTML=dashHTML();
+    else if(S.view==="admin-people"&&$("#plist"))$("#plist").innerHTML=listHTML();
+    else if(S.view==="admin-setup"&&!S.setupDirty&&$("#adminbody")){S.setup=null;$("#adminbody").innerHTML=setupHTML()}
+    else if(!$("#adminbody"))render();
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,a,label");if(!t)return;
+  if(t.dataset.go!==undefined&&t.tagName==="BUTTON"){e.preventDefault();return go(t.dataset.go)}
+  if(t.id==="cta"){$("#formcard")?.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(t.id==="addm"){const f=draft[0];draft.push(S.mode==="helper"?newMember({church:f.church,cc:f.cc}):newMember({last:f.last,cc:f.cc,phone:f.phone,church:f.church}));renderMembers();$(`#m${draft.length-1}-first`)?.focus();return}
+  if(t.dataset.remove){draft.splice(+t.dataset.remove,1);renderMembers();return}
+  if(t.id==="copyno"){const many=S.ticket.separate&&S.ticket.numbers.length>1,label=t.textContent,txt=many?S.ticket.numbers.map(n=>`${n.no} ${n.last}, ${n.first}`).join("\n"):S.ticket.no;
+    try{await navigator.clipboard.writeText(txt);t.textContent="Copied";setTimeout(()=>t.textContent=label,2000)}catch(err){const el=$("#regno")||$(".nums");if(el){const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r)}toast("Selected. Copy it from here.")}return}
+  if(t.id==="another"){S.ticket=null;render();window.scrollTo({top:0});return}
+  if(t.id==="logout"){try{google.accounts.id.disableAutoSelect()}catch(err){}clearSession();S.loginErr="";S.view="admin";render();return}
+  if(t.dataset.tedit){const m=S.team.find(x=>x.email===t.dataset.tedit);if(m){S.tf={email:m.email,name:m.name,role:m.role,church:up(m.church),notify:m.notify,active:m.active,editing:true};S.tfErr="";$("#adminbody").innerHTML=teamHTML();$("#tf-name")?.focus();$("#tf-email")?.scrollIntoView({block:"center",behavior:"smooth"})}return}
+  if(t.id==="tcancel"){S.tf=blankTf();S.tfErr="";$("#adminbody").innerHTML=teamHTML();return}
+  if(t.id==="tsave")return saveMember();
+  if(t.dataset.trm){S.tConfirm=t.dataset.trm;$("#adminbody").innerHTML=teamHTML();return}
+  if(t.dataset.trmno!==undefined){S.tConfirm=null;$("#adminbody").innerHTML=teamHTML();return}
+  if(t.dataset.trmok){t.disabled=true;return removeMember(t.dataset.trmok)}
+  if(t.id==="xlsx")return exportXlsx();if(t.id==="csv")return exportCsv();
+  if(t.id==="more"){S.limit+=30;$("#plist").innerHTML=listHTML();return}
+  if(t.dataset.f){S.fStatus=t.dataset.f;S.limit=30;$$("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===S.fStatus));$("#plist").innerHTML=listHTML();return}
+  if(t.dataset.confirm!==undefined){S.confirm=t.dataset.confirm||null;$("#plist").innerHTML=listHTML();return}
+  if(t.dataset.act){t.disabled=true;
+    try{await setStatus(t.dataset.no,t.dataset.idx!==undefined?+t.dataset.idx:0,t.dataset.act);S.confirm=null;refreshData();toast(t.dataset.act==="WITHDRAWN"?"Withdrawn":"Reactivated")}
+    catch(err){t.disabled=false;if(err.message!=="auth")toast("That change didn't save. Try again.")}return}
+  if(t.id==="addch"){const v=up($("#newch").value);if(v&&!S.setup.churches.includes(v)){S.setup.churches.push(v);S.setupDirty=true;$("#adminbody").innerHTML=setupHTML();$("#newch").focus()}return}
+  if(t.dataset.rm!==undefined){S.setup.churches.splice(+t.dataset.rm,1);S.setupDirty=true;$("#adminbody").innerHTML=setupHTML();return}
+  if(t.id==="savesetup")return saveSetup();
+});
+document.addEventListener("submit",e=>{if(e.target.id==="regform")submitReg(e);else if(e.target.id==="wdform")submitWd(e);});
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset.k){const i=+el.dataset.i,k=el.dataset.k,m=draft[i];if(!m)return;m[k]=el.type==="checkbox"?el.checked:el.value;
+    if(k==="assist")$(`#m${i}-notewrap`).hidden=!el.checked;
+    if(k==="cc")$(`#m${i}-ccOther`).hidden=el.value!=="other";
+    const er=validateMember(m);if($(`#m${i}-${k}-e`)&&!$(`#m${i}-${k}-e`).hidden&&!er[k])showErr(i,k,"")}
+  else if(el.name==="mode"){S.mode=el.value;render()}
+  else if(el.id==="by"){S.by=el.value}
+  else if(el.id==="email"){S.email=el.value;if($("#email-e")&&!$("#email-e").hidden&&!emailError(el.value))showEmailErr("")}
+  else if(S.tf&&el.id&&el.id.startsWith("tf-")){const k={"tf-email":"email","tf-name":"name","tf-role":"role","tf-church":"church","tf-notify":"notify","tf-active":"active"}[el.id];
+    if(k){S.tf[k]=el.type==="checkbox"?el.checked:el.value;if(k==="role"){$("#adminbody").innerHTML=teamHTML()}}}
+  else if(el.id==="wdsure")$("#wdgo").disabled=!el.checked;
+  else if(el.id==="q"){S.q=el.value;S.limit=30;$("#plist").innerHTML=listHTML()}
+  else if(el.id==="fc"){S.fChurch=el.value;S.limit=30;$("#plist").innerHTML=listHTML()}
+  else if(el.id==="wdno"){$("#wdno-e").hidden=true;el.removeAttribute("aria-invalid")}
+  else if(S.setup&&["sname","sdet","capin","sopen"].includes(el.id)){const k={sname:"name",sdet:"details",capin:"capacity",sopen:"open"}[el.id];S.setup[k]=el.type==="checkbox"?el.checked:el.value;S.setupDirty=true}
+});
+document.addEventListener("change",e=>{if(e.target.id==="imp"&&e.target.files[0]){importChurches(e.target.files[0]);e.target.value=""}});
+document.addEventListener("focusout",e=>{const el=e.target;if(el.id==="email"){if(S.email)showEmailErr(emailError(S.email));return}if(el.dataset&&el.dataset.k&&!["assist","note","ccOther"].includes(el.dataset.k)){const i=+el.dataset.i,m=draft[i];if(!m)return;const er=validateMember(m),k=el.dataset.k;if(m[k]!==""&&m[k]!==false||el.dataset.touched)showErr(i,k,er[k]);el.dataset.touched="1"}});
+$("#topnav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.go)});
+$("#brand").addEventListener("click",e=>{e.preventDefault();go("")});
+
+/* ---------- start ---------- */
+(function route(){const h=location.hash.replace("#","");if(h==="admin")S.view="admin";else if(h==="withdraw")S.view="withdraw"})();
+render();
+const slowT=setTimeout(()=>{if(!S.cfgReady){S.slow=true;if(S.view==="register"&&!S.ticket&&$("#formcard"))render()}},10000);
+api("getPublicConfig").then(r=>{clearTimeout(slowT);if(r&&r.ok){S.cfg={...S.cfg,...r};S.cfgReady=true;refreshData()}}).catch(e=>{clearTimeout(slowT);if(e.message==="noconfig"){S.noconfig=true;render()}else S.slow=true});
+(async function restore(){ // keep an admin signed in across a page reload in the same tab
+  const t=store.get("cc_token");if(!t||!CFG.API_URL)return;
+  S.token=t;if(S.view.startsWith("admin"))render();
+  try{await loadAdmin();if(S.view.startsWith("admin")){render();refreshData()}}catch(e){if(e.message==="auth")return;clearSession();if(S.view.startsWith("admin"))render()}
+})();
+setInterval(async()=>{ // keep the admin view fresh
+  if(!S.token||!S.view.startsWith("admin")||document.hidden||S.view==="admin-setup"||S.view==="admin-team")return;
+  try{await loadAdmin();refreshData()}catch(e){}
+},30000);
+
+</script>
+</body>
+</html>
